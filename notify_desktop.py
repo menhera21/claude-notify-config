@@ -19,8 +19,9 @@ import sys
 import time
 from xml.sax.saxutils import escape
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-SCRIPT_PATH = os.path.abspath(__file__)
+FROZEN = getattr(sys, "frozen", False)  # True when packaged as a single .exe
+BASE_DIR = os.path.dirname(os.path.abspath(sys.executable if FROZEN else __file__))
+SCRIPT_PATH = os.path.abspath(sys.executable if FROZEN else __file__)
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 STATE_PATH = os.path.join(BASE_DIR, "state_local.json")
 MEDIA_DIR = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Media")
@@ -211,10 +212,14 @@ def launch_ring():
     """Play the ring sound in a detached process so the hook returns immediately."""
     if not load_config().get("sound_enabled"):
         return
-    pythonw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
-    exe = pythonw if os.path.exists(pythonw) else sys.executable
+    if FROZEN:
+        cmd = [sys.executable, "--ring"]
+    else:
+        pythonw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+        exe = pythonw if os.path.exists(pythonw) else sys.executable
+        cmd = [exe, SCRIPT_PATH, "--ring"]
     subprocess.Popen(
-        [exe, SCRIPT_PATH, "--ring"],
+        cmd,
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         creationflags=0x00000008 | 0x08000000, close_fds=True,  # DETACHED | NO_WINDOW
     )
@@ -263,19 +268,25 @@ def cmd_notify():
 
 # ---------------- Claude Code hook config ----------------
 
+def hook_command(flag):
+    if FROZEN:
+        return f'"{SCRIPT_PATH.replace(chr(92), "/")}" {flag}'
+    py = os.path.join(os.path.dirname(sys.executable), "python.exe").replace("\\", "/")
+    script = SCRIPT_PATH.replace("\\", "/")
+    return f'{py} "{script}" {flag}'
+
+
 def apply_hooks(settings_path):
     data = {}
     if os.path.exists(settings_path):
         with open(settings_path, "r", encoding="utf-8") as f:
             data = json.load(f)
     hooks = data.setdefault("hooks", {})
-    py = os.path.join(os.path.dirname(sys.executable), "python.exe").replace("\\", "/")
-    script = SCRIPT_PATH.replace("\\", "/")
     hooks["UserPromptSubmit"] = [{"hooks": [{"type": "command",
-                                             "command": f'{py} "{script}" --mark',
+                                             "command": hook_command("--mark"),
                                              "timeout": 10}]}]
     hooks["Stop"] = [{"hooks": [{"type": "command",
-                                 "command": f'{py} "{script}" --notify',
+                                 "command": hook_command("--notify"),
                                  "timeout": 30}]}]
     os.makedirs(os.path.dirname(os.path.abspath(settings_path)), exist_ok=True)
     with open(settings_path, "w", encoding="utf-8") as f:
