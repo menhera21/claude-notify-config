@@ -1,0 +1,4 @@
+# Local config and runtime state (not tracked)
+config.json
+state_local.json
+__pycache__/
