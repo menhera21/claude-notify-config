@@ -39,7 +39,6 @@ DEFAULTS = {
     "sound_enabled": False,
     "sound_file": DEFAULT_SOUND,
     "min_task_sec": 60,
-    "min_interval_sec": 60,
     "settings_path": DEFAULT_SETTINGS_PATH,
 }
 
@@ -58,6 +57,8 @@ TEXTS = {
         "toast_title": "Toast title",
         "toast_text": "Toast text",
         "sound_file": "Sound file",
+        "min_task_sec": "Min time (s)",
+        "min_task_invalid": "Min time must be a non-negative integer",
         "preview": "Preview",
         "save": "Save",
         "saved": "Saved",
@@ -84,6 +85,8 @@ TEXTS = {
         "toast_title": "弹窗标题",
         "toast_text": "弹窗内容",
         "sound_file": "铃声文件",
+        "min_task_sec": "最短耗时(秒)",
+        "min_task_invalid": "最短耗时必须是非负整数",
         "preview": "试听",
         "save": "保存",
         "saved": "已保存",
@@ -257,11 +260,8 @@ def cmd_notify():
         return
     if now - prompt_ts < float(cfg["min_task_sec"]):
         return
-    if now - (s.get("last_notify_ts") or 0) < float(cfg["min_interval_sec"]):
-        return
 
     notify()
-    s["last_notify_ts"] = now
     s["user_prompt_ts"] = 0
     save_state(sessions)
 
@@ -368,6 +368,11 @@ def run_gui():
         sound_var, [(T["file_wav"], "*.wav"), (T["file_all"], "*.*")], MEDIA_DIR)).grid(
         row=3, column=2, padx=(8, 0), pady=3)
 
+    tk.Label(f2, text=T["min_task_sec"], **LBL).grid(row=4, column=0, sticky="w", padx=(0, 8), pady=3)
+    min_var = tk.StringVar(value=str(cfg["min_task_sec"]))
+    tk.Spinbox(f2, from_=0, to=3600, increment=10, width=8, textvariable=min_var).grid(
+        row=4, column=1, sticky="w", pady=3)
+
     ring_status = tk.Label(f2, anchor="w")
 
     def resolve_sound():
@@ -386,10 +391,18 @@ def run_gui():
         if not os.path.exists(p):
             ring_status.config(text=T["save_failed_not_found"])
             return
+        try:
+            min_sec = int(min_var.get().strip())
+            if min_sec < 0:
+                raise ValueError
+        except ValueError:
+            ring_status.config(text=T["min_task_invalid"])
+            return
         cfg["toast_title"] = title_var.get().strip() or APP_NAME
         cfg["toast_body"] = body_var.get().strip() or T["default_toast_body"]
         cfg["sound_enabled"] = bool(enabled_var.get())
         cfg["sound_file"] = sound_var.get().strip().strip('"')
+        cfg["min_task_sec"] = min_sec
         try:
             save_config(cfg)
             ring_status.config(text=T["saved"])
@@ -397,7 +410,7 @@ def run_gui():
             ring_status.config(text=T["save_failed_fmt"].format(err=e))
 
     btns = tk.Frame(f2)
-    btns.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(10, 0))
+    btns.grid(row=5, column=0, columnspan=3, sticky="ew", pady=(10, 0))
     tk.Button(btns, text=T["preview"], command=on_preview).pack(side="left")
     ring_status.pack(in_=btns, side="left", padx=(12, 0))
     tk.Button(btns, text=T["save"], command=on_save).pack(side="right")
