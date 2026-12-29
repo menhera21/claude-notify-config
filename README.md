@@ -12,12 +12,7 @@ Download `claude-notify-config.exe` from [Releases](https://github.com/menhera21
 
 ### Run from source
 
-### Requirements
-
-- Windows 10/11
-- Python 3 with tkinter
-
-### Setup
+Requirements: Windows 10/11, Python 3 with tkinter.
 
 1. Double-click `start_config.bat` to open the config tool.
 2. Confirm **Settings file** points to your Claude Code `settings.json` (default `~/.claude/settings.json`) and click **Write**.
@@ -33,8 +28,9 @@ Download `claude-notify-config.exe` from [Releases](https://github.com/menhera21
 
 ### Files
 
+- `claude-notify-config.exe` — standalone build (from Releases, no Python needed)
 - `notify_desktop.py` — hooks + config GUI (single file)
-- `start_config.bat` — opens the config GUI
+- `start_config.bat` — opens the config GUI (source version)
 - `config.json` — local settings (created on first save, git-ignored)
 - `state_local.json` — runtime state (auto-generated, git-ignored)
 
@@ -61,12 +57,7 @@ Claude Code 任务跑完后在 Windows 桌面弹通知。当一轮任务耗时�
 
 ### 从源码运行
 
-### 环境要求
-
-- Windows 10/11
-- Python 3（带 tkinter）
-
-### 使用步骤
+环境要求：Windows 10/11，Python 3（带 tkinter）。
 
 1. 双击 `start_config.bat` 打开配置工具。
 2. 确认「设置文件」指向你的 Claude Code `settings.json`（默认 `~/.claude/settings.json`），点「写入」。
@@ -82,8 +73,9 @@ Claude Code 任务跑完后在 Windows 桌面弹通知。当一轮任务耗时�
 
 ### 文件
 
+- `claude-notify-config.exe` — 独立可执行版（在 Releases 下载，无需 Python）
 - `notify_desktop.py` — 钩子 + 配置界面（单文件）
-- `start_config.bat` — 打开配置界面
+- `start_config.bat` — 打开配置界面（源码版）
 - `config.json` — 本地配置（首次保存时生成，已 git 忽略）
 - `state_local.json` — 运行时状态（自动生成，已 git 忽略）
 
