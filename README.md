@@ -50,7 +50,7 @@ Requirements: Windows 10/11, Python 3 with tkinter.
 
 Claude Code 任务跑完后在 Windows 桌面弹通知。当一轮任务耗时超过 60 秒时，弹出 Windows Toast（`Claude Code / Task completed`），可选附带铃声。
 
-### 下载即用（无需 Python）
+### 下载即用
 
 到 [Releases](https://github.com/menhera21/claude-notify-config/releases) 下载 `claude-notify-config.exe`，放到任意文件夹双击即可打开配置界面，点「写入」完成钩子配置。`config.json` 会生成在 exe 同目录。
 
