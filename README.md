@@ -23,7 +23,7 @@ Requirements: Windows 10/11, Python 3 with tkinter.
 
 - `UserPromptSubmit` hook records when you send a message; `Stop` hook notifies only if the turn lasted at least `min_task_sec` seconds.
 - State is tracked per Claude Code session, so multiple windows don't interfere.
-- Editable toast title and text, optional sound (any `.wav`, or a built-in Windows sound).
+- Editable toast title and text, optional sound (any `.wav`, or a built-in Windows sound), and minimum task duration.
 - UI language: `en` or `zh` (default), set via `language` in `config.json`.
 
 ### Files
@@ -44,7 +44,6 @@ Requirements: Windows 10/11, Python 3 with tkinter.
 | `sound_enabled` | `false` | Play a sound on completion |
 | `sound_file` | `"Ring02.wav"` | Filename in `C:\Windows\Media` or full path to a `.wav` |
 | `min_task_sec` | `60` | Minimum turn duration (seconds) to notify |
-| `min_interval_sec` | `60` | Minimum seconds between notifications |
 | `settings_path` | `~/.claude/settings.json` | Claude Code settings file the hooks are written to |
 
 ## 中文
@@ -68,7 +67,7 @@ Claude Code 任务跑完后在 Windows 桌面弹通知。当一轮任务耗时�
 
 - `UserPromptSubmit` 钩子记录发消息的时间；`Stop` 钩子在整轮耗时达到 `min_task_sec` 秒时才通知。
 - 状态按 Claude Code 会话分开记录，多个窗口互不干扰。
-- 弹窗标题、内容可编辑；可选铃声（任意 `.wav` 或系统自带声音）。
+- 弹窗标题、内容可编辑；可选铃声（任意 `.wav` 或系统自带声音）；可配置最短任务耗时。
 - 界面语言：`zh`（默认）或 `en`，在 `config.json` 的 `language` 里设置。
 
 ### 文件
@@ -89,7 +88,6 @@ Claude Code 任务跑完后在 Windows 桌面弹通知。当一轮任务耗时�
 | `sound_enabled` | `false` | 是否启用铃声 |
 | `sound_file` | `"Ring02.wav"` | `C:\Windows\Media` 里的文件名，或任意 `.wav` 的完整路径 |
 | `min_task_sec` | `60` | 触发通知的最小耗时（秒） |
-| `min_interval_sec` | `60` | 两次通知的最小间隔（秒） |
 | `settings_path` | `~/.claude/settings.json` | 钩子写入的 Claude Code 设置文件路径 |
 
 ## License
